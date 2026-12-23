@@ -1,0 +1,9 @@
+Package: com.avask20.nolockclock
+Name: NoLockClock
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: Hides the clock and, optionally, the date on the Lock Screen. iOS 16-18.
+Maintainer: ava.sk2.0
+Author: ava.sk2.0
+Section: Tweaks
+Depends: mobilesubstrate, preferenceloader, firmware (>= 16.0)

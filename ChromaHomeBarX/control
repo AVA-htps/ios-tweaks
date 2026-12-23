@@ -1,0 +1,9 @@
+Package: com.afnanahmad.chromahomebarx
+Name: ChromaHomeBarX
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: Animated colors for the home bar. Unofficial rootless port for iOS 15-18.
+Maintainer: Unofficial port
+Author: Afnan Ahmad
+Section: Tweaks
+Depends: mobilesubstrate, preferenceloader, firmware (>= 15.0)

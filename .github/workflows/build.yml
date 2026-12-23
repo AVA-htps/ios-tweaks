@@ -1,0 +1,54 @@
+name: Build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: build
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-15-intel
+    env:
+      THEOS: ${{ github.workspace }}/theos
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tweak
+      - name: Install tools
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          gh release download -R ProcursusTeam/ldid -p 'ldid_macos*x86_64' -O "$RUNNER_TEMP/bin/ldid"
+          chmod +x "$RUNNER_TEMP/bin/ldid"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Get Theos and SDK
+        run: |
+          git clone --recursive --depth 1 --shallow-submodules https://github.com/theos/theos.git "$THEOS"
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git sdks
+          git -C sdks sparse-checkout set iPhoneOS16.5.sdk
+          mkdir -p "$THEOS/sdks"
+          mv sdks/iPhoneOS16.5.sdk "$THEOS/sdks/"
+      - name: Build
+        run: |
+          for t in ChromaHomeBarX NoLockClock; do
+            make -C "tweak/$t" package FINALPACKAGE=1 THEOS_PLATFORM_DEB_COMPRESSION_TYPE=gzip
+            find "tweak/$t/.theos/_" -name "$t*" -type f -exec file {} +
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tweaks-deb
+          path: tweak/*/packages/*.deb
+          if-no-files-found: error
+      - name: Publish to builds branch
+        run: |
+          mkdir out && cp tweak/*/packages/*.deb out/
+          cd out
+          git init -q -b builds
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "Build ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" builds
