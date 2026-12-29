@@ -66,7 +66,7 @@
     // Presets
     [page addArrangedSubview:[self card:@[
         [self row:@[[self button:@"Рівно" action:@selector(presetFlat)], [self button:@"Бас" action:@selector(presetBass)],
-                    [self button:@"Вокал" action:@selector(presetVocal)], [self button:@"V-крива" action:@selector(presetV)]]],
+                    [self button:@"Вокал" action:@selector(presetVocal)], [self button:@"ypoo 9" action:@selector(presetYpoo)]]],
         [self row:@[[self button:@"Зберегти свій" action:@selector(saveMine)], [self button:@"Мій пресет" action:@selector(loadMine)]]],
         [self row:@[[self knob:@"Preamp" key:@"preamp" min:-12 max:12 fallback:0 format:@"%+.1f dB"]]],
     ]]];
@@ -192,7 +192,15 @@
 - (void)presetFlat  { [self apply:@[@0, @0, @0, @0, @0, @0, @0, @0, @0, @0, @0, @0]]; }
 - (void)presetBass  { [self apply:@[@5, @6, @5, @4, @2, @0, @0, @0, @0, @0, @0, @0]]; }
 - (void)presetVocal { [self apply:@[@-3, @-2, @-2, @-1, @1, @3, @4, @4, @2, @0, @-1, @-1]]; }
-- (void)presetV     { [self apply:@[@1.5, @2, @4, @6, @5.5, @1.5, @0, @-1, @0, @4, @5, @6]]; }
+// The "ypoo 9" preset from the user's screenshots; 20 Hz and 12 kHz are filled in between its ten bands.
+- (void)presetYpoo {
+    NSDictionary *extra = @{@"limThresh": @0, @"limRelease": @1000, @"limGain": @0, @"xLow": @1200, @"xHigh": @6000};
+    for (NSString *key in extra) {
+        [(W12Knob *)_controls[key] setValue:[extra[key] floatValue]];
+        _prefs[key] = extra[key];
+    }
+    [self apply:@[@1.0, @1.9, @4.1, @6.0, @5.4, @1.4, @0, @-1.0, @0, @3.8, @5.1, @6.1]];
+}
 
 - (void)saveMine {
     NSMutableArray *gains = [NSMutableArray array];

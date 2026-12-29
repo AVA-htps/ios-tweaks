@@ -1,6 +1,6 @@
 Package: com.avask20.wave12
 Name: Wave12
-Version: 1.0.0
+Version: 1.0.1
 Architecture: iphoneos-arm
 Description: 12-band equalizer with 3-band compressor and limiter for selected apps. iOS 15+.
 Maintainer: ava.sk2.0
