@@ -34,7 +34,7 @@ jobs:
           mv sdks/iPhoneOS16.5.sdk "$THEOS/sdks/"
       - name: Build
         run: |
-          for t in ChromaHomeBarX NoLockClock NoThrottle; do
+          for t in ChromaHomeBarX NoLockClock NoThrottle Wave12; do
             make -C "tweak/$t" package FINALPACKAGE=1 THEOS_PLATFORM_DEB_COMPRESSION_TYPE=gzip
             find "tweak/$t/.theos/_" -name "$t*" -type f -exec file {} +
           done
